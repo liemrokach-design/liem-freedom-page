@@ -11,29 +11,29 @@
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; min-height:100vh; padding:env(safe-area-inset-top) 14px 40px; }
   .wrap { max-width:520px; margin:0 auto; }
-  h1 { font-size:20px; margin:16px 0 10px; }
+  h1 { font-size:15px; margin:12px 0 8px; color:var(--mute); font-weight:600; }
   .tabs { display:flex; gap:8px; margin-bottom:14px; }
-  .tab { flex:1; padding:12px; border:1px solid var(--line); background:var(--card); color:var(--mute); border-radius:12px; font-size:16px; }
+  .tab { flex:1; padding:8px; border:1px solid var(--line); background:var(--card); color:var(--mute); border-radius:10px; font-size:14px; }
   .tab.on { color:#000; background:var(--acc); border-color:var(--acc); font-weight:700; }
-  .reel { height:140px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:34px; font-weight:800; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:10px; }
+  .reel { min-height:260px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:72px; line-height:1.1; font-weight:900; background:var(--card); border:1px solid var(--line); border-radius:22px; padding:14px; overflow-wrap:anywhere; }
   .reel.spin { color:var(--mute); }
   .reel.done { color:var(--acc); }
-  .big { width:100%; margin:12px 0; padding:18px; font-size:22px; font-weight:800; border:0; border-radius:16px; color:#000; background:var(--acc); }
+  .big { width:100%; margin:10px 0; padding:14px; font-size:18px; font-weight:800; border:0; border-radius:14px; color:#000; background:var(--acc); }
   .big.stop { background:#ff5470; color:#fff; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin:10px 0; }
-  .card h3 { margin:0 0 6px; font-size:13px; color:var(--mute); font-weight:600; }
-  .card p { margin:0; font-size:17px; line-height:1.5; }
-  .tag { display:inline-block; font-size:12px; padding:3px 9px; border-radius:99px; border:1px solid var(--line); color:var(--mute); margin-inline-end:6px; }
-  .timer { font-size:44px; font-weight:800; text-align:center; font-variant-numeric:tabular-nums; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:8px 0; }
+  .card h3 { margin:0 0 4px; font-size:11px; color:var(--mute); font-weight:600; }
+  .card p { margin:0; font-size:14px; line-height:1.45; }
+  .tag { display:inline-block; font-size:11px; padding:3px 9px; border-radius:99px; border:1px solid var(--line); color:var(--mute); margin-inline-end:6px; }
+  .timer { font-size:28px; font-weight:800; text-align:center; font-variant-numeric:tabular-nums; }
   .row { display:flex; gap:8px; }
-  .row button { flex:1; padding:13px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:16px; }
-  .hist { color:var(--mute); font-size:14px; line-height:1.8; }
+  .row button { flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:14px; }
+  .hist { color:var(--mute); font-size:12px; line-height:1.6; }
   .fmt { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--card); border:1px solid var(--line); border-radius:14px; margin:8px 0; font-size:17px; }
   .fmt input { width:26px; height:26px; accent-color:var(--ok); flex:none; }
   .fmt.done span { text-decoration:line-through; color:var(--mute); }
   .prog { height:10px; background:var(--line); border-radius:9px; overflow:hidden; margin:10px 0 4px; }
   .prog i { display:block; height:100%; background:var(--ok); width:0; transition:width .3s; }
-  .sub { color:var(--mute); font-size:14px; margin:4px 2px 10px; }
+  .sub { color:var(--mute); font-size:12px; margin:4px 2px 10px; }
   .hide { display:none; }
 </style>
 </head>
@@ -481,6 +481,11 @@ const GLOSS = [
 ];
 
 const $ = s => document.querySelector(s);
+function setReel(txt){
+  const n = txt.length;
+  const px = n<=7 ? 84 : n<=12 ? 68 : n<=20 ? 52 : n<=32 ? 40 : 32;
+  const r = $('#reel'); r.style.fontSize = px+'px'; r.textContent = txt;
+}
 const today = new Date().toISOString().slice(0,10);
 const store = {
   get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } },
@@ -538,7 +543,7 @@ function start(){
   $('#result').classList.add('hide');
   const pool = remaining();
   let k = 0;
-  timer = setInterval(()=>{ $('#reel').textContent = ALL[pool[Math.floor(Math.random()*pool.length)]].t; }, 70);
+  timer = setInterval(()=>{ setReel(ALL[pool[Math.floor(Math.random()*pool.length)]].t); }, 70);
 }
 function stop(){
   if(!running) return; running = false; clearInterval(timer);
@@ -548,7 +553,7 @@ function stop(){
   let steps = 6, delay = 90;
   const seq = Array.from({length:steps-1}, ()=>pool[Math.floor(Math.random()*pool.length)]).concat([pick]);
   seq.forEach((i,n)=> setTimeout(()=>{
-    $('#reel').textContent = ALL[i].t;
+    setReel(ALL[i].t);
     if(n===steps-1){
       $('#reel').classList.remove('spin'); $('#reel').classList.add('done');
       used.push(pick); store.set('used-'+today, used); renderHist(); show(pick);
