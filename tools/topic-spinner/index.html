@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>גלגל נושאים — ליאם</title>
+<style>
+  :root { --bg:#0e0f13; --card:#171922; --line:#2a2d3a; --text:#f2f3f7; --mute:#9aa0b4; --acc:#ffb020; --ok:#3ddc97; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; min-height:100vh; padding:env(safe-area-inset-top) 14px 40px; }
+  .wrap { max-width:520px; margin:0 auto; }
+  h1 { font-size:20px; margin:16px 0 10px; }
+  .tabs { display:flex; gap:8px; margin-bottom:14px; }
+  .tab { flex:1; padding:12px; border:1px solid var(--line); background:var(--card); color:var(--mute); border-radius:12px; font-size:16px; }
+  .tab.on { color:#000; background:var(--acc); border-color:var(--acc); font-weight:700; }
+  .reel { height:140px; display:flex; align-items:center; justify-content:center; text-align:center; font-size:34px; font-weight:800; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:10px; }
+  .reel.spin { color:var(--mute); }
+  .reel.done { color:var(--acc); }
+  .big { width:100%; margin:12px 0; padding:18px; font-size:22px; font-weight:800; border:0; border-radius:16px; color:#000; background:var(--acc); }
+  .big.stop { background:#ff5470; color:#fff; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; margin:10px 0; }
+  .card h3 { margin:0 0 6px; font-size:13px; color:var(--mute); font-weight:600; }
+  .card p { margin:0; font-size:17px; line-height:1.5; }
+  .tag { display:inline-block; font-size:12px; padding:3px 9px; border-radius:99px; border:1px solid var(--line); color:var(--mute); margin-inline-end:6px; }
+  .timer { font-size:44px; font-weight:800; text-align:center; font-variant-numeric:tabular-nums; }
+  .row { display:flex; gap:8px; }
+  .row button { flex:1; padding:13px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--text); font-size:16px; }
+  .hist { color:var(--mute); font-size:14px; line-height:1.8; }
+  .fmt { display:flex; align-items:center; gap:12px; padding:14px 16px; background:var(--card); border:1px solid var(--line); border-radius:14px; margin:8px 0; font-size:17px; }
+  .fmt input { width:26px; height:26px; accent-color:var(--ok); flex:none; }
+  .fmt.done span { text-decoration:line-through; color:var(--mute); }
+  .prog { height:10px; background:var(--line); border-radius:9px; overflow:hidden; margin:10px 0 4px; }
+  .prog i { display:block; height:100%; background:var(--ok); width:0; transition:width .3s; }
+  .sub { color:var(--mute); font-size:14px; margin:4px 2px 10px; }
+  .hide { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>גלגל נושאים וסדר יום</h1>
+  <div class="tabs">
+    <button class="tab on" data-t="spin">גלגל</button>
+    <button class="tab" data-t="plan">יום של 10</button>
+  </div>
+
+  <section id="spin">
+    <div id="reel" class="reel">לחץ "סובב"</div>
+    <button id="go" class="big">סובב</button>
+
+    <div id="result" class="hide">
+      <div class="card"><span class="tag" id="rEn"></span><span class="tag" id="rStr"></span></div>
+      <div class="card"><h3>מה זה (בשתי שורות)</h3><p id="rDef"></p></div>
+      <div class="card"><h3>הוק לשנייה הראשונה</h3><p id="rHook"></p></div>
+      <div class="card"><h3>הקשר לחיים ולמסר שלך</h3><p id="rLink"></p></div>
+      <div class="card"><h3>מבנה לדקה</h3>
+        <p>0-5 שניות: ההוק.<br>5-35: ההסבר, דוגמה אחת מהחיים.<br>35-55: הקשר למסר שלך.<br>55-60: משפט סיום שאפשר לשלוח לחבר.</p>
+      </div>
+      <div class="card"><div class="timer" id="clock">60</div>
+        <div class="row"><button id="tStart">התחל טיימר</button><button id="tReset">אפס</button></div>
+      </div>
+      <div class="row"><button id="spinAgain">נושא אחר</button><button id="mark">סימנתי כצולם</button></div>
+    </div>
+
+    <div class="card"><h3>נבחרו היום</h3><div class="hist" id="hist">עדיין לא נבחרו נושאים.</div></div>
+    <div class="sub">הנושאים נבחרים אקראית ולא חוזרים באותו יום. הערת הוכחה ליד כל נושא אומרת עד כמה הרעיון מבוסס מחקרית. שים לב אליה בהקלטה.</div>
+  </section>
+
+  <section id="plan" class="hide">
+    <div class="sub" id="planDate"></div>
+    <div class="prog"><i id="bar"></i></div>
+    <div class="sub" id="barTxt"></div>
+    <div id="list"></div>
+    <div class="row"><button id="newPlan">תכנית אחרת להיום</button></div>
+    <div class="sub">4 פורמטים ביום, סה"כ 10 סרטונים. הסימון נשמר במכשיר.</div>
+  </section>
+</div>
+
+<script>
+const TOPICS = [
+ {t:"ולידציה", en:"External validation", s:"חזק", d:"הצורך שאחרים יאשרו אותנו. התאוריה הקרובה במחקר היא תיאוריית ההכרעה העצמית (דסי וריאן): אנשים צריכים אוטונומיה, יכולת וקשר, ופחות תלות בשיפוט של אחרים.", h:"כל לייק הוא חוב שתצטרך לגבות מחר.", l:"מי שמחפש אישור מכל בחורה, נותן לה את המפתח לערך שלו."},
+ {t:"פריים", en:"Frame", s:"מושג פופולרי, לא אקדמי", d:"מושג מעולם הדייטינג: מי שמגדיר את המסגרת של השיחה והיחס. הקרוב האקדמי הוא אפקט המסגור (טברסקי וכהנמן), שמראה שהצגה שונה של אותו מידע משנה החלטות.", h:"מי שמגדיר את המסגרת, מנהל את השיחה.", l:"אתה לא מבקש רשות להיות מי שאתה. אתה מתחיל משם."},
+ {t:"אי-תלות בתוצאה", en:"Outcome independence", s:"מושג פופולרי", d:"לפעול בלי שהערך שלך יהיה תלוי בתגובה. אין מחקר ישיר, אבל יש תמיכה בקשר בין מוטיבציה פנימית לביצוע טוב יותר תחת לחץ.", h:"הכי חזק מי שלא צריך שזה יצליח.", l:"זה בדיוק מה שאתה אומר בליווי: התגובה שלה היא מידע, לא פסק דין."},
+ {t:"מוקד שליטה", en:"Locus of control", s:"חזק", d:"רוטר, 1954. מי שמאמין שהתוצאות תלויות בו (פנימי) לעומת מי שמאמין שהן תלויות בגורמים חיצוניים. פנימי קשור בדרך כלל לעמידות ולהתמדה.", h:"יש שני סוגי אנשים: מי שמאשים ומי שמשנה.", l:"אחריות היא תנאי לשינוי, וזה גם הבסיס של הליווי."},
+ {t:"קונפליקט גישה-הימנעות", en:"Approach-avoidance conflict", s:"חזק", d:"לוין ומילר. כשמשהו מושך וגם מפחיד, נוצר ויכוח פנימי, ובקרבה למטרה הפחד גדל מהר יותר מהרצון.", h:"למה אתה קופא דווקא כשאתה הכי רוצה?", l:"ככל שבחורה חשובה לך יותר, הפחד גדל. התרגול הוא להתקרב בצעדים קטנים."},
+ {t:"אפקט הזרקור", en:"Spotlight effect", s:"חזק", d:"גילוביץ' ועמיתיו. אנשים מעריכים יתר על המידה כמה אחרים שמים לב אליהם. במחקר עם חולצה מביכה, המשתתפים חשבו שכמעט חצי יבחינו בה, ובפועל כרבע.", h:"אף אחד לא מסתכל עליך כמו שאתה חושב.", l:"הפחד מהביישנות מנופח. זה משחרר לגשת."},
+ {t:"סגנונות התקשרות", en:"Attachment styles", s:"חזק, עם הסתייגות", d:"בולבי ואינסוורת' מחקרי ילדים, והזאן ושייבר הרחיבו לבוגרים: בטוח, חרד, נמנע. הסגנון משפיע, אבל משתנה עם ניסיון ולא קובע גורל.", h:"למה אתה מתמוטט מהודעה שלא נענתה?", l:"תלות בבחורה אחת היא לרוב דפוס שאפשר לעבוד עליו."},
+ {t:"אפקט החשיפה החוזרת", en:"Mere exposure effect", s:"חזק", d:"זאיונץ, 1968. ככל שאנחנו נחשפים לדבר יותר, אנחנו מחבבים אותו יותר, כל עוד החשיפה לא שלילית.", h:"המשיכה לא תמיד מגיעה בפגישה הראשונה.", l:"להופיע שוב ושוב, בחברה ובמקומות, בונה היכרות."},
+ {t:"אפקט הטעות", en:"Pratfall effect", s:"בינוני, תלוי הקשר", d:"ארונסון, 1966. אדם שנתפס כמוכשר ופוגע בטעות קטנה נחשב מקסים יותר. אצל אדם שנתפס כבינוני, הטעות מורידה.", h:"הטעות הקטנה שלך מושכת יותר משלמות.", l:"אל תסתיר בושה קטנה. מי שנוח לו עם עצמו, לא צריך מושלמות."},
+ {t:"נבואה שמגשימה את עצמה", en:"Self-fulfilling prophecy", s:"מעורב", d:"רוזנטל וג'ייקובסון, 1968 (אפקט פיגמליון). הציפיות של אחרים עשויות להשפיע על הביצועים. הממצא מתווכח עליו בספרות, אבל הרעיון שציפיות מכוונות התנהגות נתמך.", h:"אתה מצפה לדחייה. אולי זה מה שיוצר אותה.", l:"אם אתה נכנס לשיחה בטוח שלא תצליח, אתה מתנהג בהתאם."},
+ {t:"שנאת הפסד", en:"Loss aversion", s:"חזק, עם ויכוח על המידה", d:"כהנמן וטברסקי. הפסד כואב יותר מהנאה מרווח שווה. ההערכה הנפוצה היא פי שניים, אבל המספר משתנה בין מחקרים.", h:"פחד ממה שתפסיד מנצח תקווה למה שתרוויח.", l:"הפחד מדחייה גדול יותר מההנאה מהצלחה, וזה גורם לשתוק."},
+ {t:"מחסור והוכחה חברתית", en:"Scarcity & social proof", s:"עקרונות מוכרים מצ'יאלדיני", d:"צ'יאלדיני תיאר שאנשים מייחסים ערך למה שנדיר, ולומדים ממה שאחרים עושים. חלק מהמחקרים מוקדמים ויש אתגרי שחזור.", h:"למה אנחנו רוצים מה שאחרים רוצים?", l:"בחורות רואות מי שיש סביבו אנשים, וזה לא קשור לכסף."},
+ {t:"אפקט זייגרניק", en:"Zeigarnik effect", s:"מעורב", d:"זייגרניק, 1927. משימות שלא הושלמו נשארות בראש. השחזורים המאוחרים מראים תוצאות מעורבות.", h:"למה השיחה שלא נגמרה נשארת בראש?", l:"מחשבות על 'אולי אכתוב לה' מעמיסות. סגור פתוחים."},
+ {t:"שגיאת ייחוס יסודית", en:"Fundamental attribution error", s:"חזק", d:"רוס, 1977. אנחנו מסבירים התנהגות של אחרים בתכונות שלהם, ושלנו בנסיבות.", h:"היא לא ענתה. הסיפור שסיפרת לעצמך הוא לא העובדות.", l:"לפני שאתה מפרש שתיקה כדחייה, תזכור שאתה לא יודע."},
+ {t:"דיסוננס קוגניטיבי", en:"Cognitive dissonance", s:"חזק", d:"פסטינגר, 1957. כשיש פער בין מה שאנחנו מאמינים למה שאנחנו עושים, אנחנו מתקנים אחד מהם, לעתים בתירוץ.", h:"אתה אומר שאתה רוצה, ועושה ההפך. מה אתה מספר לעצמך?", l:"תירוצים הם הדרך של המוח לסגור פער בין רצון למעשה."},
+ {t:"הסתגלות הדונית", en:"Hedonic adaptation", s:"חזק", d:"ברקמן וקמפבל, 1971. אנשים חוזרים לרמת אושר בסיסית אחרי אירועים טובים ורעים.", h:"כשתשיג אותה, אתה תחזור בדיוק לאותה נקודה.", l:"המטרה לא יכולה להיות בחורה. היא חיים שאתה גאה בהם."},
+ {t:"אפקט ההילה", en:"Halo effect", s:"חזק", d:"ת'ורנדייק, 1920. תכונה בולטת אחת צובעת את הרושם הכללי.", h:"שלוש שניות ראשונות, והחלטה כבר התקבלה.", l:"נראות, נוכחות וביטחון משפיעים על כל מה שאחריהם."},
+ {t:"אפקט הכאב החברתי", en:"Social pain", s:"מעורב", d:"אייזנברגר, 2003. הדמיית מוח הציעה שדחייה חברתית מפעילה אזורים הדומים לכאב פיזי. פרשנות המחקר זכתה לביקורת.", h:"דחייה כואבת באמת, ולא רק בדמיון.", l:"אל תתבייש שזה כואב. תתרגל לחוות את זה ולהמשיך."},
+ {t:"המסוגלות העצמית", en:"Self-efficacy", s:"חזק", d:"בנדורה, 1977. האמונה ביכולת לבצע מטלה משפיעה על התנסות והתמדה, והיא נבנית מהצלחות קטנות.", h:"ביטחון לא מגיע לפני. הוא מגיע אחרי.", l:"הצלחות קטנות בחשיפה חברתית בונות ביטחון אמיתי."},
+ {t:"חשיבה צמיחה", en:"Growth mindset", s:"מעורב", d:"דווק. האמונה שיכולות משתנות. ההשפעות בניסויים רחבים קטנות מהמקובל, אבל הרעיון עדיין שימושי.", h:"'אני לא טוב בזה' הוא משפט שמחזיק אותך תקוע.", l:"כישורים חברתיים הם כישורים. מתרגלים אותם."},
+ {t:"הצלה מהפחד: חשיפה הדרגתית", en:"Exposure & habituation", s:"חזק", d:"פחד שנחשפים אליו בהדרגה נחלש. זה בסיס לטיפול בחרדות.", h:"הפחד לא עובר כשמחכים לו. הוא עובר כשפוגשים אותו.", l:"סולם גישות קטן: חיוך, שאלה, שיחה, בקשה."},
+ {t:"חיבה הדדית", en:"Reciprocal liking", s:"בינוני-חזק", d:"קרטיס ומילר, 1986. מי שמאמין שמחבבים אותו נוטה להתנהג בחום, וזה מגדיל את הסיכוי שיחבבו אותו.", h:"אם תחשוב שלא מחבבים אותך, תתנהג כך שלא יחבבו.", l:"אל תיכנס בהנחה של דחייה."},
+ {t:"36 השאלות", en:"Self-disclosure & closeness", s:"בינוני", d:"ארון ועמיתיו, 1997. שיחה עם חשיפה הדרגתית וגדלה יוצרת תחושת קרבה בין זרים. מדובר בניסוי מעבדה, לא בהבטחה.", h:"קרבה נבנית מחשיפה, לא מהצגה.", l:"פגיעות מדודה מקרבת. דרמה מרחיקה."},
+ {t:"השוואה חברתית", en:"Social comparison", s:"חזק", d:"פסטינגר, 1954. אנחנו מעריכים את עצמנו דרך השוואה לאחרים, והרשתות מגבירות זאת.", h:"אתה מתעורר ומשווה לאנשים שאתה לא מכיר.", l:"השוואה מתישה. השיפור האמיתי הוא מול עצמך אתמול."},
+ {t:"תסמונת המתחזה", en:"Impostor phenomenon", s:"מבוסס", d:"קלאנס ואימס, 1978. תחושה של 'עוד רגע יגלו שאני מזייף' אצל אנשים מצליחים.", h:"כולם מרגישים שהם מתחזים. אתה לא לבד.", l:"גם מי שנראה בטוח לפעמים מרגיש כך. מה שחשוב הוא מה הוא עושה."},
+ {t:"רגל בדלת", en:"Foot-in-the-door", s:"בינוני-חזק", d:"פרידמן ופרייזר, 1966. הסכמה לבקשה קטנה מעלה את הסיכוי להסכים לגדולה יותר.", h:"אל תבקש את הגדול. תתחיל בקטן.", l:"בקשה קטנה, שיחה קצרה, ואז צעד נוסף."},
+ {t:"חמלה עצמית", en:"Self-compassion", s:"בינוני-חזק", d:"נף. יחס אדיב לעצמך אחרי כישלון קשור להתמדה טובה יותר, לא לאדישות.", h:"היית מדבר ככה לחבר שלך?", l:"אחרי דחייה, ביקורת עצמית מורידה. יחס טוב מחזיר לפעולה."},
+ {t:"כלל השיא והסוף", en:"Peak-end rule", s:"חזק", d:"כהנמן ועמיתיו, 1993. אנחנו זוכרים חוויה לפי השיא שלה והסוף שלה, ופחות לפי משכה.", h:"איך נגמרת פגישה קובע איך היא תיזכר.", l:"סיום חזק וחם טוב יותר מהמשך מתיש."},
+ {t:"חשיבה של מחסור", en:"Scarcity mindset", s:"חזק", d:"מולייננתן ושפיר, 2013. כשחשים מחסור, הקשב מצטמצם ומקבלים החלטות גרועות יותר.", h:"אם זו ההזדמנות היחידה, אתה לא בן אדם חופשי.", l:"מי שמכיר הרבה אנשים לא נתלה באחד."},
+ {t:"זרימה", en:"Flow", s:"מבוסס", d:"צ'יקסנטמיהאיי. מצב של מיקוד מלא כשהאתגר מתאים ליכולת. מתאים לתרגול ולמצבים חברתיים.", h:"הרגעים הכי טובים הם כשאתה שוכח את עצמך.", l:"כשאתה בשיחה ולא במחשבות על עצמך, זו נוכחות."}
+];
+
+const $ = s => document.querySelector(s);
+const today = new Date().toISOString().slice(0,10);
+const store = {
+  get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+};
+
+// tabs
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x===b));
+  $('#spin').classList.toggle('hide', b.dataset.t!=='spin');
+  $('#plan').classList.toggle('hide', b.dataset.t!=='plan');
+});
+
+// spinner
+let used = store.get('used-'+today, []);
+let marked = store.get('marked-'+today, []);
+let timer=null, running=false, current=null;
+function remaining(){ const r = TOPICS.map((_,i)=>i).filter(i=>!used.includes(i)); return r.length? r : TOPICS.map((_,i)=>i); }
+function renderHist(){
+  $('#hist').innerHTML = used.length
+    ? used.map(i => (marked.includes(i)?'✓ ':'') + TOPICS[i].t).join('<br>')
+    : 'עדיין לא נבחרו נושאים.';
+}
+function show(i){
+  const t = TOPICS[i]; current = i;
+  $('#rEn').textContent = t.en; $('#rStr').textContent = 'הוכחה: ' + t.s;
+  $('#rDef').textContent = t.d; $('#rHook').textContent = t.h; $('#rLink').textContent = t.l;
+  $('#result').classList.remove('hide');
+  resetClock();
+}
+function start(){
+  running = true; $('#go').textContent = 'עצור'; $('#go').classList.add('stop');
+  $('#reel').classList.add('spin'); $('#reel').classList.remove('done');
+  $('#result').classList.add('hide');
+  const pool = remaining();
+  let k = 0;
+  timer = setInterval(()=>{ $('#reel').textContent = TOPICS[pool[Math.floor(Math.random()*pool.length)]].t; }, 70);
+}
+function stop(){
+  if(!running) return; running = false; clearInterval(timer);
+  const pool = remaining();
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  // short slow-down
+  let steps = 6, delay = 90;
+  const seq = Array.from({length:steps-1}, ()=>pool[Math.floor(Math.random()*pool.length)]).concat([pick]);
+  seq.forEach((i,n)=> setTimeout(()=>{
+    $('#reel').textContent = TOPICS[i].t;
+    if(n===steps-1){
+      $('#reel').classList.remove('spin'); $('#reel').classList.add('done');
+      used.push(pick); store.set('used-'+today, used); renderHist(); show(pick);
+      $('#go').textContent = 'סובב'; $('#go').classList.remove('stop');
+    }
+  }, delay*(n+1)*(1+n*0.25)));
+}
+$('#go').onclick = () => running ? stop() : start();
+$('#spinAgain').onclick = start;
+$('#mark').onclick = () => { if(current!==null && !marked.includes(current)){ marked.push(current); store.set('marked-'+today, marked); renderHist(); } };
+
+// clock
+let cInt=null, left=60;
+function resetClock(){ clearInterval(cInt); cInt=null; left=60; $('#clock').textContent=left; }
+$('#tStart').onclick = () => { if(cInt) return; cInt=setInterval(()=>{ left--; $('#clock').textContent=Math.max(left,0); if(left<=0){ clearInterval(cInt); cInt=null; if(navigator.vibrate) navigator.vibrate(300); } },1000); };
+$('#tReset').onclick = resetClock;
+
+// daily plan
+const FORMATS = [
+ {id:'min',  n:'דקה על נושא (מהגלגל)'},
+ {id:'dvb',  n:'דני נגד בן'},
+ {id:'sort', n:'מיון דמויות: מצליח או לא'},
+ {id:'msg',  n:'מה כתבת / מה היא שמעה'},
+ {id:'quote',n:'משפטי מוטיבציה'},
+ {id:'bn',   n:'אתה בן אם...'},
+ {id:'wyr',  n:'מה היית בוחר?'}
+];
+function makePlan(seed){
+  const pool = FORMATS.slice();
+  let s = seed; const rnd = () => (s = (s*9301+49297)%233280)/233280;
+  const picks=[]; while(picks.length<4){ const i=Math.floor(rnd()*pool.length); picks.push(pool.splice(i,1)[0]); }
+  const counts=[3,3,2,2]; const items=[];
+  picks.forEach((f,i)=>{ for(let k=1;k<=counts[i];k++) items.push({id:f.id+'-'+k, label:f.n+' ('+k+'/'+counts[i]+')'}); });
+  return items;
+}
+let planSeed = store.get('seed-'+today, Math.floor(Math.random()*1e6));
+let planDone = store.get('done-'+today, []);
+function renderPlan(){
+  const items = makePlan(planSeed);
+  $('#planDate').textContent = 'תכנית ליום ' + today;
+  $('#list').innerHTML = items.map(it => `<label class="fmt ${planDone.includes(it.id)?'done':''}"><input type="checkbox" data-id="${it.id}" ${planDone.includes(it.id)?'checked':''}><span>${it.label}</span></label>`).join('');
+  $('#list').querySelectorAll('input').forEach(c => c.onchange = () => {
+    const id=c.dataset.id; planDone = c.checked ? [...new Set([...planDone,id])] : planDone.filter(x=>x!==id);
+    store.set('done-'+today, planDone); renderPlan();
+  });
+  const done = items.filter(it=>planDone.includes(it.id)).length;
+  $('#bar').style.width = (done/items.length*100)+'%';
+  $('#barTxt').textContent = done+' מתוך '+items.length+' סרטונים הועלו';
+}
+$('#newPlan').onclick = () => { planSeed=Math.floor(Math.random()*1e6); planDone=[]; store.set('seed-'+today, planSeed); store.set('done-'+today, planDone); renderPlan(); };
+store.set('seed-'+today, planSeed);
+renderHist(); renderPlan();
+</script>
+</body>
+</html>
