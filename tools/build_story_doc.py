@@ -127,11 +127,11 @@ H.append('<h1 dir="rtl">%s</h1>' % e(TITLE))
 nums={}
 for i,(b,fk,t,g,tg,_) in enumerate(order,1): nums.setdefault(fk,[]).append(i)
 H.append('<h2 dir="rtl">תוכן עניינים</h2>')
-items=['איך משתמשים במסמך','%d המסרים שחוזרים בסרטונים'%len(CONCEPTS),'טבלת היום: %d סרטונים לפי סדר הצילום'%N,'%d הפורמטים: כרטיס לכל פורמט'%NF]
+items=['איך משתמשים במסמך','%d המסרים שחוזרים בסרטונים'%len(CONCEPTS),'סדר הצילום: %d סרטונים'%N,'%d הפורמטים: כרטיס לכל פורמט'%NF]
 H.append('<ol dir="rtl">'+''.join('<li dir="rtl">%s</li>'%e(x) for x in items)+'<li dir="rtl">%d התסריטים<ul dir="rtl">'%N+''.join('<li dir="rtl">%s: %s</li>'%(e(bn),'; '.join('%s (סרטונים %d-%d)'%(e(FMT[k]["name"]),nums[k][0],nums[k][-1]) for k in keys)) for bn,keys in BLOCKS)+'</ul></li><li dir="rtl">בונוס: קרוסלה (לא מצלמים)</li><li dir="rtl">אחרי הצילום</li></ol>')
 H.append('<h2 dir="rtl">איך משתמשים במסמך</h2>')
 P("<b>איך המסמך בנוי, בשלוש שורות:</b>")
-H.append('<ol dir="rtl"><li dir="rtl"><b>טבלת היום:</b> כל הסרטונים לפי סדר הצילום. מסמנים וי על כל אחד שצילמת.</li><li dir="rtl"><b>הפורמטים:</b> לכל פורמט כרטיס קצר: מה זה, מה רואים, מה אתה עושה, ומה מוסיפים בעריכה. קוראים פעם אחת לפני הבלוק.</li><li dir="rtl"><b>התסריטים:</b> כל מה שכתוב בתסריט אתה אומר, מילה במילה, מהשורה הראשונה עד האחרונה. אין שום הוראה בתוך התסריט.</li></ol>')
+H.append('<ol dir="rtl"><li dir="rtl"><b>סדר הצילום:</b> רשימה של כל הסרטונים לפי הסדר. מסמנים וי על כל אחד שצילמת.</li><li dir="rtl"><b>הפורמטים:</b> לכל פורמט כרטיס קצר: מה זה, מה רואים, מה אתה עושה, ומה מוסיפים בעריכה. קוראים פעם אחת לפני הבלוק.</li><li dir="rtl"><b>התסריטים:</b> כל מה שכתוב בתסריט אתה אומר, מילה במילה, מהשורה הראשונה עד האחרונה. אין שום הוראה בתוך התסריט.</li></ol>')
 P("<b>איך מצלמים כל סרטון:</b> קוראים את התסריט פעם אחת בשקט. לוחצים הקלט, מחכים שנייה, ואומרים הכל ברצף. טעית? חוזר לתחילת המשפט וממשיך, חותכים בעריכה. טייק שני רק אם הראשון לא טוב. עוברים לבא.")
 P("<b>הכנה לפני שמתחילים (15 דקות):</b> מיקרופון דש, אור מהחלון מולך, טלפון על חצובה בפריים אנכי, מצב נא לא להפריע. את המסמך הזה תשים על מסך ליד המצלמה, כדי לקרוא בלי להוריד את העיניים.")
 
@@ -141,25 +141,25 @@ expl={"L":"נראות חשובה, אבל הרבה פחות ממה שאתה חו�
       "G":"כסף, סטטוס ומראה יכולים לפתוח דלת. מה שקורה אחרי, איך אתה מדבר, מקשיב ומתחבר, זה הגיים, וזה חשוב יותר.",
       "S":"רוב הגברים בורחים בשתיקה הראשונה. החיבור מתחיל אחרי הדקה הראשונה. נשארים, וקוראים את הסיטואציה: אם היא רוצה לסיים, מכבדים.",
       "R":"הגול הוא לגשת ברחוב, בכל מקום ובכל זמן. הצופה יודע שהוא עוד לא שם, אבל משתפר כל שבוע ובדרך להיות מטורף."}
-H.append('<table dir="rtl" border="1" style="border-collapse:collapse"><tr><th>המסר</th><th>מה זה אומר</th><th>באילו סרטונים</th></tr>')
+H.append('<ul dir="rtl">')
 for c in CONCEPTS:
     vids=[str(i) for i,(b,fk,t,g,tg,_) in enumerate(order,1) if c in tg]
-    H.append('<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>' % (e(CONCEPTS[c]), e(expl[c]), ', '.join(vids)))
-H.append('</table>')
-H.append('<h2 dir="rtl">טבלת היום: %d סרטונים לפי סדר הצילום</h2>'%N)
-H.append('<table dir="rtl" border="1" style="border-collapse:collapse"><tr><th>✓</th><th>#</th><th>בלוק</th><th>פורמט</th><th>הסרטון</th><th>מסר מרכזי</th></tr>')
+    H.append('<li dir="rtl"><b>%s.</b> %s <i>(סרטונים %s)</i></li>' % (e(CONCEPTS[c]), e(expl[c]), ', '.join(vids)))
+H.append('</ul>')
+H.append('<h2 dir="rtl">סדר הצילום: %d סרטונים</h2>'%N)
+cur=None
 for i,(b,fk,t,g,tg,_) in enumerate(order,1):
-    H.append('<tr><td>☐</td><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>' % (i, e(b.split(" (")[0]), e(FMT[fk]["name"]), e(t), e(', '.join(CONCEPTS[c] for c in tg)) or '-'))
-H.append('</table>')
-P("<b>זמן משוער:</b> כשעתיים. הסיפורים (בלוק 1) לוקחים יותר זמן, כי מספרים אותם לאט. הפסקה של 10 דקות בין בלוק לבלוק להחלפת חולצה.")
+    if b!=cur:
+        if cur is not None: H.append('</ul>')
+        cur=b; P('<b>%s</b>' % e(b)); H.append('<ul dir="rtl">')
+    H.append('<li dir="rtl">☐ %d. %s <i>(%s)</i></li>' % (i, e(t), e(FMT[fk]["name"])))
+H.append('</ul>')
+P("<b>זמן משוער:</b> כשעתיים. הסיפורים בבלוק 1 לוקחים יותר זמן, כי מספרים אותם לאט. עשר דקות הפסקה בין בלוק לבלוק, להחלפת חולצה.")
 
 H.append('<h2 dir="rtl">%d הפורמטים: קרא לפני כל בלוק</h2>'%NF)
 for f in FORMATS:
-    H.append('<h3 dir="rtl">%s</h3>' % e(f["name"]))
-    H.append('<table dir="rtl" border="1" style="border-collapse:collapse">')
-    for lab,k in [("מה זה","what"),("מה הצופה רואה","see"),("מה אתה עושה בצילום","do"),("מה מוסיפים בעריכה","edit"),("איך פותחים","open"),("משפט סיום קבוע","close")]:
-        H.append('<tr><td><b>%s</b></td><td>%s</td></tr>' % (lab, e(f[k])))
-    H.append('<tr><td><b>כמה סרטונים</b></td><td>%d, ב%s</td></tr></table>' % (f["count"], e(f["block"])))
+    H.append('<h3 dir="rtl">%s <i>(%d סרטונים, %s)</i></h3>' % (e(f["name"]), f["count"], e(f["block"])))
+    H.append('<ul dir="rtl">'+''.join('<li dir="rtl"><b>%s:</b> %s</li>' % (lab, e(f[k])) for lab,k in [("מה זה","what"),("מה הצופה רואה","see"),("מה אתה עושה בצילום","do"),("מה מוסיפים בעריכה","edit"),("איך פותחים","open"),("סיום קבוע","close")])+'</ul>')
 
 H.append('<h2 dir="rtl">%d התסריטים</h2>'%N)
 P("כל שורה זה משפט. אומרים את כל השורות לפי הסדר, בקצב שלך, כמו שאתה מדבר עם חבר.")
