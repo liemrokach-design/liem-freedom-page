@@ -5,7 +5,7 @@
 // אופציונלי: <kind>_ty = גובה הפנים בתוך החצי (0–1), <kind>_zoom = הגדלה.
 // לכל חצי: <kind>_image (קובץ בתיקייה photos/), <kind>_face: [x, y] — איפה הפנים
 // בתמונה (0–1). הסקריפט מזיז את החיתוך כך שהפנים לא יוסתרו ע"י הטקסט.
-// full_image: תמונה אחת שנפרסת על כל הפריים — החצי העליון בשחור-לבן, התחתון בצבע.
+// full_image: תמונה אחת שנפרסת על כל הפריים (למעלה ולמטה).
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -21,6 +21,9 @@ const FACE_TARGET = { top: 0.3, bottom: 0.2, full: 0.3 };
 
 const esc = (s = '') =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+
+// טקסט בסגנון אינסטגרם: שכבה אחורית עם קו מתאר שחור עבה, ומעליה לבן מודגש
+const ig = (t) => `<span class="ig"><span class="bk">${esc(t)}</span><span class="fg">${esc(t)}</span></span>`;
 
 function photoUrl(name) {
   if (!name) return '';
@@ -43,60 +46,48 @@ function photo(kind, f) {
 }
 
 function half(kind, f) {
-  const label = f[`${kind}_label`] || (kind === 'top' ? 'מה לימדו אותנו' : 'מה באמת נכון');
-  const mark = kind === 'top' ? '✕' : '✓';
+  const label = f[`${kind}_label`] ?? (kind === 'top' ? 'מה לימדו אותנו:' : 'מה באמת נכון:');
   const sub = f[`${kind}_sub`];
   return `
   <section class="half ${kind} ${f.hook ? 'hook' : ''}">
     ${photo(kind, f)}
-    <div class="shade"></div>
     <div class="copy">
-      <div class="label"><span class="mark">${mark}</span>${esc(label)}</div>
-      <h2>${esc(f[`${kind}_text`])}</h2>
-      ${sub ? `<p class="sub">${esc(sub)}</p>` : ''}
+      ${label ? `<p class="small">${ig(label)}</p>` : ''}
+      <h2>${ig(f[`${kind}_text`])}</h2>
+      ${sub ? `<p class="small">${ig(sub)}</p>` : ''}
     </div>
   </section>`;
 }
 
 function page(f) {
   return `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><style>
-  @font-face{font-family:Rubik;src:url('file://${DIR}/fonts/Rubik.ttf');font-weight:300 900}
-  @font-face{font-family:Assistant;src:url('file://${DIR}/fonts/Assistant.ttf');font-weight:200 800}
+  @font-face{font-family:IGText;font-weight:700;src:url('file://${DIR}/fonts/Arimo-Hebrew-Bold.woff2') format('woff2');
+    unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+  @font-face{font-family:IGText;font-weight:700;src:url('file://${DIR}/fonts/Arimo-Latin-Bold.woff2') format('woff2')}
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{width:${W}px;height:${H}px;background:#0b0b0d;overflow:hidden}
-  body{font-family:Rubik,Assistant,sans-serif;color:#f2f1ec}
+  html,body{width:${W}px;height:${H}px;background:#000;overflow:hidden}
+  body{font-family:IGText,sans-serif;font-weight:700;color:#fff}
   .half{position:absolute;left:0;width:100%;height:50%;overflow:hidden}
   .top{top:0}.bottom{top:50%}
   .photo{position:absolute;left:0;width:100%;object-fit:cover}
-  .top .photo{filter:grayscale(1) contrast(1.05) brightness(.75)}
-  .photo.empty{inset:0;height:100%;display:flex;align-items:center;justify-content:center;
-    background:repeating-linear-gradient(135deg,#151715 0 40px,#1a1c19 40px 80px)}
-  .photo.empty span{font:600 40px Assistant;color:#4a4c47;border:3px dashed #33352f;padding:24px 48px;border-radius:20px}
-  .shade{position:absolute;inset:0}
-  .top .shade{background:linear-gradient(to bottom,rgba(11,11,13,.45),rgba(11,11,13,0) 30%,rgba(11,11,13,.25) 55%,rgba(11,11,13,.9))}
-  .bottom .shade{background:linear-gradient(to bottom,rgba(11,11,13,.35),rgba(11,11,13,0) 25%,rgba(11,11,13,.35) 50%,rgba(11,11,13,.92) 85%)}
-  .copy{position:absolute;left:130px;right:130px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:22px}
-  /* אזורים בטוחים לממשק של רילס: הטקסט התחתון נשאר מעל ~340px מהתחתית */
-  .top .copy{bottom:110px}
-  .bottom .copy{bottom:340px}
-  .label{display:inline-flex;align-items:center;gap:14px;font:700 34px Assistant;letter-spacing:.5px;
-    padding:10px 28px;border-radius:999px}
-  .top .label{color:#f3b2a2;background:rgba(20,12,10,.6);border:2px solid rgba(226,119,95,.7)}
-  .bottom .label{color:#10130d;background:#a9c390}
-  .mark{font-size:30px}
-  h2{font-weight:800;line-height:1.15;text-shadow:0 3px 18px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.6)}
-  .top h2{font-size:70px;color:#e4e2db;text-decoration:line-through;text-decoration-color:rgba(226,119,95,.9);text-decoration-thickness:5px}
-  .bottom h2{font-size:62px;color:#fff}
-  .hook h2{font-size:96px;text-decoration:none}
-  .hook.bottom h2{color:#a9c390}
-  .sub{font:700 38px Assistant;color:#f2f1ec;text-shadow:0 2px 12px rgba(0,0,0,.8)}
-  .divider{position:absolute;top:50%;left:0;right:0;height:6px;margin-top:-3px;background:#a9c390;box-shadow:0 0 30px rgba(169,195,144,.5)}
-  .vs{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:124px;height:124px;border-radius:50%;
-    background:#0b0b0d;border:6px solid #a9c390;display:flex;align-items:center;justify-content:center;
-    font:900 50px Rubik;color:#a9c390;letter-spacing:1px}
+  .photo.empty{inset:0;height:100%;display:flex;align-items:center;justify-content:center;background:#222}
+  .photo.empty span{font-size:40px;color:#666}
+  .copy{position:absolute;left:70px;right:70px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+  /* הטקסט התחתון נשאר מעל ~330px מהתחתית, כדי שהכיתוב של רילס לא יסתיר אותו */
+  .top .copy{bottom:70px}
+  .bottom .copy{bottom:330px}
+  .copy p,.copy h2{line-height:1.18;letter-spacing:.5px}
+  .ig{display:inline-grid}.ig>span{grid-area:1/1}
+  .bk{color:#000;-webkit-text-stroke:.24em #000;-webkit-text-stroke-linejoin:round}
+  .fg{color:#fff;-webkit-text-stroke:.045em #fff}
+  .small{font-size:54px}
+  h2{font-size:70px;font-weight:700}
+  .bottom h2{font-size:62px}
+  .hook h2{font-size:108px}
+  .line{position:absolute;top:50%;left:0;right:0;height:6px;margin-top:-3px;background:#000}
   </style></head><body>
   ${half('top', f)}${half('bottom', f)}
-  <div class="divider"></div><div class="vs">VS</div>
+  <div class="line"></div>
   <script>
   // ממקם את החיתוך כך שהפנים יישבו בגובה data-ty בתוך המסגרת
   window.placed = Promise.all([...document.querySelectorAll('img.photo')].map(img => img.decode().then(() => {

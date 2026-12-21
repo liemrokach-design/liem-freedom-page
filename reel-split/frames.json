@@ -3,17 +3,21 @@
   "frames": [
     {
       "hook": true,
-      "full_image": "p06.jpg",
-      "full_face": [
-        0.48,
-        0.31
-      ],
       "top_label": "מה לימדו אותנו",
       "top_text": "על להיות גבר",
       "bottom_label": "מה באמת נכון",
       "bottom_text": "ואף אחד\nלא אמר לך",
-      "full_ty": 0.17,
-      "full_zoom": 1.25
+      "top_image": "p06.jpg",
+      "top_face": [
+        0.48,
+        0.31
+      ],
+      "bottom_image": "p10.jpg",
+      "bottom_face": [
+        0.52,
+        0.41
+      ],
+      "bottom_ty": 0.17
     },
     {
       "top_text": "גבר אמיתי\nלא מראה רגשות",
@@ -81,12 +85,11 @@
         0.5
       ],
       "bottom_text": "אין משפט קסם.\nיש אומץ להגיד ״היי״\nולראות מה קורה.",
-      "bottom_image": "p10.jpg",
+      "bottom_image": "p02.jpg",
       "bottom_face": [
-        0.52,
-        0.41
-      ],
-      "bottom_ty": 0.17
+        0.5,
+        0.25
+      ]
     },
     {
       "top_text": "כשתמצא אותה,\nהחיים שלך יסתדרו",
@@ -115,11 +118,12 @@
       "bottom_label": "הגיע הזמן",
       "bottom_text": "לבחור",
       "bottom_sub": "עקוב, אני מראה כאן את כל הדרך",
-      "bottom_image": "p02.jpg",
+      "bottom_image": "p01.jpg",
       "bottom_face": [
-        0.5,
-        0.28
-      ]
+        0.8,
+        0.38
+      ],
+      "bottom_ty": 0.22
     }
   ]
 }
