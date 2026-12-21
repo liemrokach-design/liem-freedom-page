@@ -1,0 +1,66 @@
+{
+  "_הסבר": "כל פריים = תמונה אחת של 1080x1920 שמחולקת למעלה (מה לימדו אותנו) ולמטה (מה באמת נכון). top_image / bottom_image = שם קובץ בתיקייה photos/. ריק = מקום שמור לתמונה. top_pos/bottom_pos = מיקום החיתוך של התמונה (למשל 'center 20%'). top_text_at/bottom_text_at = 'edge' כדי להזיז את הטקסט לקצה הרחוק מהקו האמצעי (כשהטקסט מסתיר פנים).",
+  "frames": [
+    {
+      "top_label": "מה לימדו אותנו",
+      "top_text": "על להיות גבר",
+      "top_image": "_demo.jpg",
+      "bottom_label": "מה באמת נכון",
+      "bottom_text": "ואף אחד\nלא אמר לך",
+      "bottom_image": "_demo.jpg",
+      "hook": true
+    },
+    {
+      "top_text": "גבר אמיתי לא מראה רגשות",
+      "top_image": "",
+      "bottom_text": "גבר אמיתי מרגיש הכול.\nהוא פשוט לא נותן לזה לנהל אותו.",
+      "bottom_image": ""
+    },
+    {
+      "top_text": "תהיה נחמד,\nוהיא תבחר בך",
+      "top_image": "",
+      "bottom_text": "נחמדות כדי לקבל משהו\nזו לא נחמדות.\nזו עסקה.",
+      "bottom_image": ""
+    },
+    {
+      "top_text": "תיכנס לכושר\nוהבעיה תיפתר",
+      "top_image": "_demo.jpg",
+      "bottom_text": "בגיל 20 הייתי אלוף ישראל בפיתוח גוף.\nשנה שלמה בלי בחורה.",
+      "bottom_image": "_demo.jpg"
+    },
+    {
+      "top_text": "דחייה אומרת\nשאתה לא מספיק טוב",
+      "top_image": "",
+      "bottom_text": "דחייה אומרת שניסית.\nלא שאתה לא שווה.",
+      "bottom_image": ""
+    },
+    {
+      "top_text": "תחכה שהיא\nתיתן לך סימן",
+      "top_image": "",
+      "bottom_text": "גבר לוקח יוזמה.\nגם כשהוא מפחד.",
+      "bottom_image": ""
+    },
+    {
+      "top_text": "תמצא את\nהמשפט הנכון",
+      "top_image": "",
+      "bottom_text": "אין משפט קסם.\nיש אומץ להגיד ״היי״\nולראות מה קורה.",
+      "bottom_image": ""
+    },
+    {
+      "top_text": "כשתמצא אותה,\nהחיים שלך יסתדרו",
+      "top_image": "",
+      "bottom_text": "תפסיק לרדוף אחרי בחורה אחת.\nתתחיל לבנות את הגבר\nשאתה רוצה להיות.",
+      "bottom_image": ""
+    },
+    {
+      "top_label": "לימדו אותך",
+      "top_text": "לרדוף",
+      "top_image": "",
+      "bottom_label": "הגיע הזמן",
+      "bottom_text": "לבחור",
+      "bottom_sub": "עקוב, אני מראה כאן את כל הדרך",
+      "bottom_image": "",
+      "hook": true
+    }
+  ]
+}
