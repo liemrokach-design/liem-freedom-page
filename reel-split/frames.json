@@ -2,11 +2,8 @@
   "_הסבר": "כל פריים = תמונה של 1080x1920 שמחולקת למעלה (מה לימדו אותנו, שחור-לבן) ולמטה (מה באמת נכון, בצבע). *_image = קובץ בתיקייה photos/. *_face = [x, y] מיקום הפנים בתמונה (0–1), כדי שהטקסט לא יסתיר אותן. full_image = תמונה אחת שנחצית לשניים.",
   "frames": [
     {
-      "hook": true,
-      "top_label": "מה לימדו אותנו",
-      "top_text": "על להיות גבר",
-      "bottom_label": "מה באמת נכון",
-      "bottom_text": "ואף אחד\nלא אמר לך",
+      "top_text": "מה לימדו אותי\nעל להיות גבר",
+      "bottom_text": "ומה גיליתי\nבפועל",
       "top_image": "p06.jpg",
       "top_face": [
         0.48,
@@ -17,113 +14,126 @@
         0.52,
         0.41
       ],
-      "bottom_ty": 0.17
+      "bottom_ty": 0.17,
+      "top_label": "",
+      "bottom_label": ""
     },
     {
-      "top_text": "גבר אמיתי\nלא מראה רגשות",
+      "top_text": "גבר לא מראה\nרגשות",
       "top_image": "p03.jpg",
       "top_face": [
         0.75,
         0.42
       ],
-      "bottom_text": "גבר אמיתי מרגיש הכול.\nהוא פשוט לא נותן לזה\nלנהל אותו.",
+      "bottom_text": "גבר מרגיש.\nגם מול כולם.",
       "bottom_image": "p13.jpg",
       "bottom_face": [
         0.55,
         0.25
       ],
-      "top_ty": 0.24
+      "top_ty": 0.24,
+      "top_label": "",
+      "bottom_label": ""
     },
     {
-      "top_text": "תהיה נחמד,\nוהיא תבחר בך",
+      "top_text": "תהיה נחמד\nוהיא תבחר בך",
       "top_image": "p15.jpg",
       "top_face": [
         0.6,
         0.32
       ],
-      "bottom_text": "נחמדות כדי לקבל משהו\nזו לא נחמדות.\nזו עסקה.",
+      "bottom_text": "הייתי הכי נחמד שיש.\nאף אחת לא בחרה בי.",
       "bottom_image": "p01.jpg",
       "bottom_face": [
         0.62,
         0.42
       ],
-      "top_ty": 0.26
+      "top_ty": 0.26,
+      "top_label": "",
+      "bottom_label": ""
     },
     {
-      "top_text": "תיכנס לכושר\nוהבעיה תיפתר",
+      "top_text": "תיכנס לכושר\nוהכל יסתדר",
       "top_image": "p08.jpg",
       "top_face": [
         0.53,
         0.33
       ],
-      "bottom_text": "בגיל 20 הייתי אלוף ישראל\nבפיתוח גוף.\nשנה שלמה בלי בחורה.",
+      "bottom_text": "ליאם, 20.\nאלוף ישראל בפיתוח גוף.\nשנה בלי בחורה.",
       "bottom_image": "p12.jpg",
       "bottom_face": [
         0.47,
         0.3
-      ]
+      ],
+      "top_label": "",
+      "bottom_label": ""
     },
     {
-      "top_text": "דחייה אומרת\nשאתה לא מספיק טוב",
+      "top_text": "היא לא ענתה?\nסימן שאתה לא שווה",
       "top_image": "p09.jpg",
       "top_face": [
         0.47,
         0.31
       ],
-      "bottom_text": "דחייה אומרת שניסית.\nלא שאתה לא שווה.",
+      "bottom_text": "פעם כל ״לא״\nהיה בשבילי הוכחה.\nהיום זה סתם ״לא״.",
       "bottom_image": "p07.jpg",
       "bottom_face": [
         0.55,
         0.43
-      ]
+      ],
+      "top_label": "",
+      "bottom_label": ""
     },
     {
-      "top_text": "תמצא את\nהמשפט הנכון",
+      "top_text": "תמצא את\nהמשפט המושלם",
       "top_image": "p14.jpg",
       "top_face": [
         0.27,
         0.5
       ],
-      "bottom_text": "אין משפט קסם.\nיש אומץ להגיד ״היי״\nולראות מה קורה.",
+      "bottom_text": "אמרתי ״היי״.\nזהו. זה כל המשפט.",
       "bottom_image": "p02.jpg",
       "bottom_face": [
         0.5,
         0.25
-      ]
+      ],
+      "top_label": "",
+      "bottom_label": ""
     },
     {
-      "top_text": "כשתמצא אותה,\nהחיים שלך יסתדרו",
+      "top_text": "כשתמצא אותה\nהחיים יסתדרו",
       "top_image": "p16.jpg",
       "top_face": [
         0.48,
         0.19
       ],
-      "bottom_text": "תפסיק לרדוף אחרי אחת.\nתתחיל לבנות את הגבר\nשאתה רוצה להיות.",
+      "bottom_text": "בתכלס?\nקודם אתה מסדר את החיים.\nהיא מגיעה אחר כך.",
       "bottom_image": "p04.jpg",
       "bottom_face": [
         0.62,
         0.37
       ],
-      "bottom_ty": 0.14
+      "bottom_ty": 0.14,
+      "top_label": "",
+      "bottom_label": ""
     },
     {
-      "hook": true,
-      "top_label": "לימדו אותך",
-      "top_text": "לרדוף",
+      "top_text": "לימדו אותי\nלרדוף",
       "top_image": "p05.jpg",
       "top_face": [
         0.55,
         0.43
       ],
-      "bottom_label": "הגיע הזמן",
-      "bottom_text": "לבחור",
-      "bottom_sub": "עקוב, אני מראה כאן את כל הדרך",
+      "bottom_text": "היום אני בוחר.",
       "bottom_image": "p01.jpg",
       "bottom_face": [
         0.8,
         0.38
       ],
-      "bottom_ty": 0.22
+      "bottom_ty": 0.22,
+      "top_label": "",
+      "bottom_label": "",
+      "bottom_sub": "עקוב, אני מראה לך איך"
     }
   ]
 }

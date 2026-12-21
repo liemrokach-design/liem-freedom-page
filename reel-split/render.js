@@ -16,6 +16,9 @@ const OUT = path.join(DIR, 'out');
 const PHOTOS = path.join(DIR, 'photos');
 const W = 1080, H = 1920, HALF = H / 2;
 const SECONDS_PER_FRAME = 3;
+// --clean: בלי טקסט בכלל (את הטקסט מוסיפים באינסטגרם), הפנים במרכז כל חצי
+const CLEAN = process.argv.includes('--clean');
+const OUT_DIR = CLEAN ? path.join(OUT, 'clean') : OUT;
 // איפה הפנים צריכות לשבת בתוך כל חצי (0 = למעלה, 1 = למטה)
 const FACE_TARGET = { top: 0.3, bottom: 0.2, full: 0.3 };
 
@@ -38,7 +41,7 @@ function photo(kind, f) {
   if (!src) return `<div class="photo empty"><span>תמונה ${kind === 'top' ? 'למעלה' : 'למטה'}</span></div>`;
   const [fx, fy] = (full ? f.full_face : f[`${kind}_face`]) || [0.5, 0.35];
   const boxH = full ? H : HALF;
-  const ty = (full ? f.full_ty : f[`${kind}_ty`]) ?? (full ? FACE_TARGET.full : FACE_TARGET[kind]);
+  const ty = CLEAN ? 0.42 : (full ? f.full_ty : f[`${kind}_ty`]) ?? (full ? FACE_TARGET.full : FACE_TARGET[kind]);
   const zoom = (full ? f.full_zoom : f[`${kind}_zoom`]) || 1;
   const shift = full && kind === 'bottom' ? -HALF : 0;
   return `<img class="photo" src="${src}" data-fx="${fx}" data-fy="${fy}" data-ty="${ty}" data-h="${boxH}" data-z="${zoom}"
@@ -51,11 +54,11 @@ function half(kind, f) {
   return `
   <section class="half ${kind} ${f.hook ? 'hook' : ''}">
     ${photo(kind, f)}
-    <div class="copy">
+    ${CLEAN ? '' : `<div class="copy">
       ${label ? `<p class="small">${ig(label)}</p>` : ''}
       <h2>${ig(f[`${kind}_text`])}</h2>
       ${sub ? `<p class="small">${ig(sub)}</p>` : ''}
-    </div>
+    </div>`}
   </section>`;
 }
 
@@ -81,8 +84,8 @@ function page(f) {
   .bk{color:#000;-webkit-text-stroke:.24em #000;-webkit-text-stroke-linejoin:round}
   .fg{color:#fff;-webkit-text-stroke:.045em #fff}
   .small{font-size:54px}
-  h2{font-size:70px;font-weight:700}
-  .bottom h2{font-size:62px}
+  h2{font-size:78px;font-weight:700}
+  .bottom h2{font-size:66px}
   .hook h2{font-size:108px}
   .line{position:absolute;top:50%;left:0;right:0;height:6px;margin-top:-3px;background:#000}
   </style></head><body>
@@ -104,8 +107,8 @@ function page(f) {
 
 (async () => {
   const { frames } = JSON.parse(fs.readFileSync(path.join(DIR, 'frames.json'), 'utf8'));
-  fs.mkdirSync(OUT, { recursive: true });
-  for (const old of fs.readdirSync(OUT)) if (/^frame-\d+\.png$/.test(old)) fs.rmSync(path.join(OUT, old));
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  for (const old of fs.readdirSync(OUT_DIR)) if (/^frame-\d+\.png$/.test(old)) fs.rmSync(path.join(OUT_DIR, old));
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   const pg = await ctx.newPage();
@@ -115,7 +118,7 @@ function page(f) {
     fs.writeFileSync(tmp, page(frames[i]));
     await pg.goto('file://' + tmp);
     await pg.evaluate(() => Promise.all([document.fonts.ready, window.placed]));
-    const file = path.join(OUT, `frame-${String(i + 1).padStart(2, '0')}.png`);
+    const file = path.join(OUT_DIR, `frame-${String(i + 1).padStart(2, '0')}.png`);
     await pg.screenshot({ path: file });
     files.push(file);
     console.log('✓', path.relative(process.cwd(), file));
@@ -124,9 +127,9 @@ function page(f) {
   await browser.close();
 
   if (process.argv.includes('--video')) {
-    const list = path.join(OUT, '_list.txt');
+    const list = path.join(OUT_DIR, '_list.txt');
     fs.writeFileSync(list, files.map(f => `file '${f}'\nduration ${SECONDS_PER_FRAME}`).join('\n') + `\nfile '${files.at(-1)}'\n`);
-    const mp4 = path.join(OUT, 'reel.mp4');
+    const mp4 = path.join(OUT_DIR, 'reel.mp4');
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list,
       '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '18', mp4]);
     fs.rmSync(list);
