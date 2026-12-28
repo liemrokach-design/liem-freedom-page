@@ -5,7 +5,7 @@ Few messages, many entries: each core message gets several angle/concept pairs.
 Stateless: the month and part pick the rounds, and no combination repeats until
 all angle x concept pairs were used for a message.
 
-  draw.py                  this month, part 1 (4 entries per core message)
+  draw.py                  this month, part 1 (6 entries per core message)
   draw.py --part 2         more for the same month (parts 1-3)
   draw.py --batch 5        a specific month number (1 = December 2026)
   draw.py --messages M04,M09   other messages instead of the core ones
@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 PARTS = 3
-ENTRIES = 4
+ENTRIES = 6
 WINNER_ENTRIES = 12
 CORE = "[ליבה]"
 BANK = Path(__file__).resolve().parent.parent / "references" / "bank.md"
